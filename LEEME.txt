@@ -1,5 +1,0 @@
-LANZEC - PAGINA PARA ELEGIR CIUDAD (ya trae las 4 direcciones)
-
-1) Crea un repositorio nuevo en GitHub (por ejemplo "lanzec"), sube index.html y la carpeta icons,
-   y activa Settings > Pages (Branch main, carpeta / root). Esa sera la direccion que compartes con todos.
-2) Para cambiar o agregar una ciudad, abre index.html y edita la lista CITIES (al inicio del script).
