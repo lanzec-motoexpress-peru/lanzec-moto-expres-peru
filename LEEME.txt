@@ -1,0 +1,13 @@
+LANZEC - PAGINA CENTRAL PARA ELEGIR CIUDAD Y TIPO DE REGISTRO
+
+La página permite elegir ciudad y después Cliente o Piloto.
+
+IMPORTANTE: En index.html, en la lista CITIES, configura clientUrl y pilotUrl
+para cada ciudad con los enlaces EXACTOS de registro que existen en cada web.
+Las rutas sugeridas que se rellenan automáticamente son:
+  /registro-cliente.html
+  /registro-transportista.html
+Si tus archivos tienen otro nombre, cambia esas URL en CITIES.
+
+Para publicar: crea un repositorio, sube index.html y la carpeta icons,
+y activa GitHub Pages (Settings > Pages > Branch main, carpeta / root).

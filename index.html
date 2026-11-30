@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#07111f">
+<title>LANZEC MOTO EXPRESS · Elige tu ciudad</title>
+<meta name="description" content="Mototaxi y delivery. Elige tu ciudad para entrar.">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="icon" href="icons/icon-192.png">
+<style>
+  :root {
+    --bg: #07111f; --panel: #0d1b2e; --line: #1d3350;
+    --text: #f3f7ff; --muted: #a9bad0; --cyan: #24d7ef; --blue: #2878ff;
+  }
+  * { box-sizing: border-box }
+  html, body { margin: 0 }
+  body {
+    min-height: 100vh; background: var(--bg); color: var(--text); overflow-x: hidden;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    display: flex; flex-direction: column; align-items: center; position: relative;
+  }
+  /* luces de fondo que se mueven suavemente */
+  .glow { position: fixed; border-radius: 50%; filter: blur(70px); opacity: .45; z-index: 0; pointer-events: none }
+  .g1 { width: 320px; height: 320px; background: #2878ff; top: -90px; left: -90px; animation: drift1 14s ease-in-out infinite alternate }
+  .g2 { width: 300px; height: 300px; background: #24d7ef; bottom: -80px; right: -80px; animation: drift2 16s ease-in-out infinite alternate }
+  .g3 { width: 220px; height: 220px; background: #7a5cff; top: 45%; left: 55%; opacity: .25; animation: drift1 18s ease-in-out infinite alternate-reverse }
+  @keyframes drift1 { to { transform: translate(60px, 70px) scale(1.15) } }
+  @keyframes drift2 { to { transform: translate(-70px, -60px) scale(1.2) } }
+
+  main { width: 100%; max-width: 460px; padding: 30px 16px 16px; flex: 1; position: relative; z-index: 1 }
+
+  .logo {
+    display: block; width: 84px; height: 84px; border-radius: 22px; margin: 0 auto 12px;
+    box-shadow: 0 0 0 0 #24d7ef88; animation: pulse 2.6s ease-out infinite, pop .7s cubic-bezier(.2,1.4,.4,1) both;
+  }
+  @keyframes pulse { 0% { box-shadow: 0 0 0 0 #24d7ef77 } 70%, 100% { box-shadow: 0 0 0 22px #24d7ef00 } }
+  @keyframes pop { from { transform: scale(.4) rotate(-12deg); opacity: 0 } to { transform: none; opacity: 1 } }
+
+  .brand { text-align: center; font-weight: 900; letter-spacing: .5px; font-size: 1.6rem; animation: rise .6s .1s both }
+  .brand span { color: var(--cyan) }
+  h1 { text-align: center; font-size: 1.3rem; margin: 18px 0 4px; animation: rise .6s .2s both }
+  .sub { text-align: center; color: var(--muted); margin: 0 0 6px; font-size: .95rem; animation: rise .6s .28s both }
+
+  .chips { display: flex; justify-content: center; gap: 8px; margin: 12px 0 4px; flex-wrap: wrap; animation: rise .6s .34s both }
+  .chip { font-size: .78rem; font-weight: 700; padding: 5px 11px; border-radius: 99px; border: 1px solid var(--line); background: #0d1b2eaa; color: var(--cyan) }
+
+  /* carretera con moto en movimiento */
+  .road { position: relative; height: 66px; margin: 12px 0 14px; overflow: hidden; animation: rise .6s .4s both }
+  .road::after {
+    content: ""; position: absolute; left: 0; right: 0; bottom: 6px; height: 3px; border-radius: 2px;
+    background: repeating-linear-gradient(90deg, #24d7ef 0 18px, transparent 18px 34px); opacity: .55;
+    animation: dash 1.1s linear infinite;
+  }
+  @keyframes dash { to { background-position: -34px 0 } }
+  .moto { position: absolute; bottom: 3px; left: 0; width: 92px; height: 57px; animation: ride 5.5s linear infinite }
+  @keyframes ride { from { transform: translateX(-120px) } to { transform: translateX(520px) } }
+  .moto .bike { display: block; width: 100%; transform: scaleX(-1); animation: bounce .3s ease-in-out infinite alternate }
+  .moto .taxi { position: absolute; left: 0; top: -6px; z-index: 1; font: 900 8px/1 Arial, sans-serif; color: #07111f; background: #ffb43c; padding: 3px 5px; border-radius: 4px; border: 1px solid #07111f }
+  @keyframes bounce { from { transform: scaleX(-1) translateY(0) } to { transform: scaleX(-1) translateY(-1.5px) } }
+  .wheel { transform-box: fill-box; transform-origin: center; animation: spin .5s linear infinite }
+  @keyframes spin { to { transform: rotate(360deg) } }
+
+  .list { display: grid; gap: 11px }
+  .city {
+    --a: #24d7ef; --b: #2878ff;
+    position: relative; display: flex; align-items: center; gap: 14px; overflow: hidden;
+    padding: 15px 16px; border-radius: 18px; text-decoration: none; color: var(--text);
+    background: linear-gradient(135deg, #0f2038, #0b1627); border: 1px solid var(--line);
+    animation: rise .6s both; transition: transform .15s, border-color .15s, box-shadow .15s;
+  }
+  .city:nth-child(1) { animation-delay: .5s }  .city:nth-child(2) { animation-delay: .6s }
+  .city:nth-child(3) { animation-delay: .7s }  .city:nth-child(4) { animation-delay: .8s }
+  .city::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: linear-gradient(var(--a), var(--b)) }
+  .city::after {
+    content: ""; position: absolute; top: 0; bottom: 0; width: 60px; left: -80px; transform: skewX(-20deg);
+    background: linear-gradient(90deg, transparent, #ffffff18, transparent); transition: left .55s;
+  }
+  .city:hover, .city:focus-visible { transform: translateY(-3px); border-color: var(--a); box-shadow: 0 10px 28px -10px var(--a); outline: none }
+  .city:hover::after, .city:focus-visible::after { left: 110% }
+  .city:active { transform: scale(.98) }
+  .pin {
+    flex: 0 0 auto; width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center;
+    background: linear-gradient(135deg, var(--a), var(--b)); box-shadow: 0 6px 16px -6px var(--a);
+  }
+  .pin svg { width: 24px; height: 24px; fill: #fff }
+  .txt { flex: 1; min-width: 0 }
+  .name { font-weight: 800; font-size: 1.18rem }
+  .tag { color: var(--muted); font-size: .8rem; margin-top: 2px }
+  .go { color: var(--a); font-size: 1.7rem; line-height: 1; transition: transform .15s }
+  .city:hover .go { transform: translateX(4px) }
+  .city.off { opacity: .5; pointer-events: none }
+  .city.off .go { font-size: .78rem; font-weight: 700; color: var(--muted) }
+
+  .last {
+    display: none; margin-bottom: 12px; padding: 14px 18px; border-radius: 16px; text-decoration: none;
+    color: #00121a; font-weight: 800; text-align: center; animation: rise .5s .45s both;
+    background: linear-gradient(90deg, var(--blue), var(--cyan)); box-shadow: 0 10px 26px -12px var(--cyan);
+  }
+  .note { text-align: center; color: var(--muted); font-size: .82rem; margin: 18px 0 0; animation: rise .6s .9s both }
+  footer { position: relative; z-index: 1; color: var(--muted); font-size: .78rem; padding: 18px 16px 26px; text-align: center }
+
+
+  /* ===== Compacto: todo cabe en la pantalla del celular sin bajar ===== */
+  html, body { height: 100%; }
+  body { min-height: 100dvh; justify-content: center }
+  main { padding: 14px 14px 4px; flex: 0 1 auto }
+  .logo { width: 54px; height: 54px; border-radius: 15px; margin-bottom: 6px }
+  .brand { font-size: 1.25rem }
+  h1 { font-size: 1.05rem; margin: 10px 0 2px }
+  .sub { font-size: .85rem; margin: 0 }
+  .chips { margin: 8px 0 0; gap: 6px }
+  .chip { font-size: .7rem; padding: 3px 9px }
+  .road { height: 50px; margin: 6px 0 8px }
+  .moto { width: 70px; height: 43px }
+  .moto .taxi { display: none }
+  @keyframes ride { from { transform: translateX(-90px) } to { transform: translateX(480px) } }
+  .list { gap: 8px }
+  .city { padding: 9px 14px; gap: 12px; border-radius: 15px }
+  .pin { width: 38px; height: 38px; border-radius: 12px }
+  .pin svg { width: 20px; height: 20px }
+  .name { font-size: 1.05rem }
+  .tag { font-size: .72rem; margin-top: 0 }
+  .go { font-size: 1.4rem }
+  .last { padding: 10px 14px; margin-bottom: 8px; font-size: .9rem }
+  .note { font-size: .74rem; margin: 10px 0 0 }
+  footer { padding: 8px 12px 12px; font-size: .7rem }
+  @media (max-height: 700px) {
+    .chips, .note { display: none }
+    .logo { width: 44px; height: 44px; margin-bottom: 4px }
+    .road { height: 42px; margin: 4px 0 6px }
+    .moto { width: 58px; height: 36px }
+    .city { padding: 7px 12px }
+    .pin { width: 34px; height: 34px }
+  }
+
+
+  /* selector de tipo de cuenta */
+  .chooser-backdrop { position:fixed; inset:0; z-index:20; display:none; align-items:center; justify-content:center; padding:18px; background:#020814cc; backdrop-filter:blur(8px) }
+  .chooser-backdrop.open { display:flex; animation:fadein .2s ease both }
+  .chooser { width:min(100%,420px); padding:22px; border:1px solid #284666; border-radius:24px; background:linear-gradient(145deg,#10233b,#091525); box-shadow:0 25px 80px #0009; animation:rise .25s ease both }
+  .chooser-head { display:flex; align-items:center; justify-content:space-between; gap:12px }
+  .chooser h2 { margin:0; font-size:1.3rem }
+  .chooser-sub { color:var(--muted); margin:8px 0 18px }
+  .close { width:38px;height:38px;border:1px solid var(--line);border-radius:12px;background:#142942;color:white;font-size:1.35rem;cursor:pointer }
+  .choice { display:flex; align-items:center; gap:14px; width:100%; margin:10px 0; padding:16px; border:1px solid #29415c; border-radius:17px; text-decoration:none; color:var(--text); background:#142942; transition:.2s; cursor:pointer }
+  .choice:hover,.choice:focus-visible { transform:translateY(-2px);border-color:var(--cyan);box-shadow:0 8px 25px #24d7ef22;outline:none }
+  .choice-icon { width:46px;height:46px;display:grid;place-items:center;border-radius:14px;background:linear-gradient(135deg,#24d7ef,#2878ff);font-size:1.5rem }
+  .choice pilot { background:linear-gradient(135deg,#ffb43c,#ff6a3c) }
+  .choice strong { display:block;font-size:1rem }
+  .choice small { display:block;color:var(--muted);margin-top:3px }
+  .selected-city { color:var(--cyan);font-weight:800 }
+  @keyframes fadein { from{opacity:0} to{opacity:1} }
+  @media (max-width:420px) { .chooser { padding:18px } }
+
+  @keyframes rise { from { opacity: 0; transform: translateY(16px) } to { opacity: 1; transform: none } }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important } }
+
+  /* Mejora de claridad y familiarización: guía breve, botones legibles y accesibles */
+  h1 { font-size:clamp(1.25rem,5vw,1.55rem); margin-top:14px }
+  .sub { line-height:1.5; max-width:360px; margin:0 auto }
+  .chips { gap:8px }
+  .chip { padding:6px 11px; border-color:#284666; background:#12243a; color:#d8f7ff }
+  .city { padding:13px 15px; min-height:66px; border-radius:17px; background:linear-gradient(145deg,#132841,#0b1728); }
+  .city .tag { font-size:.82rem; margin-top:3px }
+  .city .pin { width:45px;height:45px }
+  .city .go { display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#ffffff0c;font-size:1.5rem }
+  .note { line-height:1.6; padding:0 8px }
+  .chooser { padding:25px; border-color:#315777; background:linear-gradient(150deg,#142c46,#091525); }
+  .step-pill { display:inline-block; margin-top:14px; padding:6px 10px; border-radius:99px; font-size:.72rem; font-weight:800; letter-spacing:.07em; color:#8eeaff; background:#24d7ef17; border:1px solid #24d7ef44 }
+  .chooser-sub { line-height:1.55; margin:12px 0 18px }
+  .choice { padding:17px; border-color:#34516e; background:linear-gradient(145deg,#193552,#11243a); }
+  .choice:first-of-type .choice-icon { background:linear-gradient(135deg,#24d7ef,#2878ff); }
+  .choice:last-of-type .choice-icon { background:linear-gradient(135deg,#ffbd55,#ff7544); }
+  .choice strong { font-size:1.04rem; line-height:1.4 }
+  .choice small { line-height:1.45; font-size:.82rem }
+  .close { display:grid;place-items:center; flex-shrink:0 }
+  @media (max-width:480px) { .city { min-height:62px; } .chooser { padding:20px; } }
+  @media (prefers-reduced-motion:reduce) { .glow { display:none; } }
+
+</style>
+</head>
+<body>
+<div class="glow g1"></div><div class="glow g2"></div><div class="glow g3"></div>
+<main>
+  <img class="logo" src="icons/icon-192.png" alt="LANZEC">
+  <div class="brand">LANZEC <span>MOTO EXPRESS</span></div>
+  <h1>¿En qué ciudad estás?</h1>
+  <p class="sub">Encuentra LANZEC cerca de ti. Solo elige y continúa.</p>
+  <div class="chips"><span class="chip">🛺 Mototaxi</span><span class="chip">📦 Delivery</span><span class="chip">🛡️ Servicio confiable</span></div>
+
+  <div class="road" aria-hidden="true">
+    <div class="moto">
+      <img class="bike" src="icons/moto.png" alt="">
+    </div>
+  </div>
+
+  <a id="last" class="last" href="#"></a>
+  <div id="list" class="list"></div>
+  <p class="note"><strong>1.</strong> Selecciona tu ciudad · <strong>2.</strong> Elige Cliente o Piloto</p>
+</main>
+
+<div id="chooserBackdrop" class="chooser-backdrop" role="dialog" aria-modal="true" aria-labelledby="chooserTitle">
+  <div class="chooser">
+    <div class="chooser-head"><h2 id="chooserTitle">¡Ya casi estás!</h2><button class="close" id="closeChooser" aria-label="Cerrar">×</button></div><div class="step-pill">PASO 2 DE 2 · TIPO DE CUENTA</div>
+    <p class="chooser-sub">En <span class="selected-city" id="selectedCity"></span>, ¿qué necesitas hacer?</p>
+    <a class="choice" id="clientChoice" href="#"><span class="choice-icon">👤</span><span><strong>Quiero pedir un servicio</strong><small>Solicita mototaxi o delivery como cliente</small></span></a>
+    <a class="choice" id="pilotChoice" href="#"><span class="choice-icon">🏍️</span><span><strong>Quiero trabajar como piloto</strong><small>Regístrate y únete a LANZEC</small></span></a>
+  </div>
+</div>
+
+<footer>© 2026 LANZEC MOTO EXPRESS · Perú</footer>
+
+<script>
+  /* ============================================================
+     ENLACES DE REGISTRO — PEGA TUS URL EN LOS ESPACIOS.
+     Cada ciudad tiene enlaces separados para CLIENTE y PILOTO.
+     ============================================================ */
+  var CITIES = [
+    {
+      name: 'Juliaca', a: '#24d7ef', b: '#2878ff',
+      clientUrl: 'https://lanzec-motoexpress-peru.github.io/lanzec-juliaca/registro-cliente.html', // JULIACA — REGISTRO DE CLIENTE
+      pilotUrl: 'https://lanzec-motoexpress-peru.github.io/lanzec-juliaca/registro-taxista.html'   // JULIACA — REGISTRO DE PILOTO
+    },
+    {
+      name: 'Sicuani', a: '#ffb43c', b: '#ff6a3c',
+      clientUrl: 'https://lanzec-motoexpress-peru.github.io/lanzec-sicuani/registro-cliente.html', // SICUANI — REGISTRO DE CLIENTE
+      pilotUrl: 'https://lanzec-motoexpress-peru.github.io/lanzec-sicuani/registro-taxista.html'   // SICUANI — REGISTRO DE PILOTO
+    },
+    {
+      name: 'Espinar', a: '#35d58a', b: '#16a39a',
+      clientUrl: 'https://lanzecexprex-peru.github.io/lanzec-espinar/registro-cliente.html', // ESPINAR — REGISTRO DE CLIENTE
+      pilotUrl: 'https://lanzecexprex-peru.github.io/lanzec-espinar/registro-taxista.html'   // ESPINAR — REGISTRO DE PILOTO
+    },
+    {
+      name: 'Puno', a: '#a78bff', b: '#6a5cff',
+      clientUrl: 'https://lanzecexprex-peru.github.io/lanzec-puno/registro-cliente.html', // PUNO — REGISTRO DE CLIENTE
+      pilotUrl: 'https://lanzecexprex-peru.github.io/lanzec-puno/registro-taxista.html'   // PUNO — REGISTRO DE PILOTO
+    }
+  ];
+
+  var PIN = '<svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>';
+  var list = document.getElementById('list');
+  var backdrop = document.getElementById('chooserBackdrop');
+  var selectedCity = document.getElementById('selectedCity');
+  var clientChoice = document.getElementById('clientChoice');
+  var pilotChoice = document.getElementById('pilotChoice');
+  var activeCity = null;
+  function showChooser(c) {
+    activeCity = c; selectedCity.textContent = c.name;
+    clientChoice.href = c.clientUrl || '#'; pilotChoice.href = c.pilotUrl || '#';
+    clientChoice.onclick = function(e){ if(!c.clientUrl){e.preventDefault();alert('Pega primero el enlace de REGISTRO DE CLIENTE de '+c.name+' en la sección ENLACES DE REGISTRO del código.');} };
+    pilotChoice.onclick = function(e){ if(!c.pilotUrl){e.preventDefault();alert('Pega primero el enlace de REGISTRO DE PILOTO de '+c.name+' en la sección ENLACES DE REGISTRO del código.');} };
+    clientChoice.target='_blank'; pilotChoice.target='_blank'; clientChoice.rel='noopener'; pilotChoice.rel='noopener';
+    backdrop.classList.add('open'); document.getElementById('closeChooser').focus();
+  }
+  function closeChooser(){ backdrop.classList.remove('open'); if(activeCity && activeCity.card) activeCity.card.focus(); }
+  document.getElementById('closeChooser').addEventListener('click',closeChooser);
+  backdrop.addEventListener('click',function(e){if(e.target===backdrop)closeChooser();});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&backdrop.classList.contains('open'))closeChooser();});
+  CITIES.forEach(function (c) {
+    var a = document.createElement('button');
+    a.type='button'; a.className = 'city'; a.style.setProperty('--a', c.a); a.style.setProperty('--b', c.b);
+    a.style.width='100%'; a.style.textAlign='left'; a.style.cursor='pointer';
+    a.innerHTML = '<span class="pin">' + PIN + '</span><span class="txt"><div class="name"></div><div class="tag">Mototaxi y delivery</div></span>' + '<span class="go">' + '›' + '</span>';
+    a.querySelector('.name').textContent = c.name;
+    a.addEventListener('click',function(){c.card=a;try{localStorage.setItem('lanzecCity',c.name);}catch(e){} showChooser(c);});
+    list.appendChild(a);
+  });
+  /* Atajo opcional a la última ciudad elegida: ahora abre el selector de rol. */
+  try {
+    var saved = localStorage.getItem('lanzecCity');
+    var found = CITIES.filter(function (c) { return c.name === saved; })[0];
+    if (found) { var l=document.getElementById('last'); l.textContent='Continuar en '+found.name; l.style.display='block'; l.href='#'; l.addEventListener('click',function(e){e.preventDefault();showChooser(found);}); }
+  } catch (e) { }
+</script>
+</body>
+</html>
