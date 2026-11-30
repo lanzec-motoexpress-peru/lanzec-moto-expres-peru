@@ -1,0 +1,3 @@
+La imagen icons/moto.png proviene del emoji de moto de Noto Emoji (Google), licenciado bajo Apache License 2.0
+(https://www.apache.org/licenses/LICENSE-2.0). Se recortó el fondo y se voltea horizontalmente en la pagina.
+Si la imagen que enviaste NO es de Noto Emoji, reemplaza icons/moto.png por una imagen propia o con licencia que permita uso comercial.
